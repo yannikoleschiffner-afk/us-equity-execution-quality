@@ -1,3 +1,11 @@
+"""
+Exploratory replication of the Dyhrberg, Shkilko and Werner (2023) "top two"
+realised-spread regression. Not reported in the thesis.
+
+This variant includes UBS Securities and applies no date or outlier filter,
+so its sample differs from run_dyhrberg_replication() in
+src/thesis_data_analysis.py, which uses the filtered five-wholesaler sample.
+"""
 import pandas as pd
 import numpy as np
 import statsmodels.api as sm
@@ -48,21 +56,9 @@ def run_dyhrberg_replication():
     print("Running OLS Regression: RealizedSpread ~ IsTop2 + LogVolume + C(Symbol)...")
     print("Note: This may take a moment due to the large number of dummy variables for S&P 500 stocks.")
 
-    # 4. Run Regression (Using statsmodels formulas)
-    # We use a simplified model first without full fixed effects to ensure it runs quickly, 
-    # then we can try adding them if memory permits.
-    # Model A: Simple (No FE) - just to check raw correlation
-    # Model B: With Fixed Effects (The robust check)
-    
+    # 4. Run regression with stock fixed effects (C(symbol) adds one dummy per
+    #    S&P 500 symbol, so this needs a few GB of memory)
     try:
-        # Using "C(symbol)" creates ~500 dummy variables. This might be heavy.
-        # Let's try to model it efficiently.
-        
-        # Alternative: Demean the data (Absorb Fixed Effects manually) to save memory?
-        # For now, let's try the direct approach on a subset if needed, or full if powerful enough.
-        # Let's just use 2023 data to keep it lighter?
-        # df = df[df['date'] >= '202301'] 
-        
         results = smf.ols('RealizedSpread ~ IsTop2 + LogVolume + C(symbol)', data=df).fit()
         
         print("\n--- Regression Results (Dependent Var: Realized Spread $) ---")

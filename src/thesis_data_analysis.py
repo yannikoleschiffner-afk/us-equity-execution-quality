@@ -412,20 +412,22 @@ def run_regression_analysis():
 
 def run_dyhrberg_replication(df, sp500):
     """
-    Replicate Dyhrberg et al. analysis: test whether "Top 2" wholesalers
-    (Citadel, Virtu) have different realized spreads controlling for
-    stock fixed effects.
+    Exploratory replication of Dyhrberg et al. (2023): test whether the
+    "Top 2" wholesalers (Citadel, Virtu) have different realized spreads,
+    controlling for stock fixed effects. Not reported in the thesis.
+
+    Runs on the frame passed in, i.e. the filtered five-wholesaler sample
+    from apply_filters(), restricted to S&P 500 symbols.
+    scripts/test_dyhrberg_model.py is a separate variant that also
+    includes UBS Securities and skips the date and outlier filters.
     """
     print("\n" + "=" * 60)
-    print("DYHRBERG MODEL REPLICATION")
+    print("DYHRBERG MODEL REPLICATION (exploratory)")
     print("=" * 60)
-
-    # Include UBS for this analysis
-    all_wholesalers = WHOLESALERS + ['UBS Securities']
 
     # Filter for S&P 500 stocks only
     df_sp = df[df['symbol'].isin(sp500)].copy()
-    df_sp = df_sp[df_sp['marketCenterName'].isin(all_wholesalers)]
+    df_sp = df_sp[df_sp['marketCenterName'].isin(WHOLESALERS)]
     df_sp = df_sp.dropna(subset=[COL_RS_AMT, COL_EXEC_SHARES])
     df_sp = df_sp[df_sp[COL_EXEC_SHARES] > 0]
 

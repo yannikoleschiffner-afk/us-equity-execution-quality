@@ -1,7 +1,9 @@
 import pandas as pd
 import scipy.stats as stats
 
-# Data from the csv files
+# CV from results/table_5_consistency.csv and cancellation rate from
+# results/table_6_fairness_speed.csv. UBS Securities is not one of the five
+# wholesalers in the sample and has no row in results/.
 data = {
     'Wholesaler': ['Citadel', 'G1X', 'Jane Street', 'Two Sigma', 'UBS', 'Virtu'],
     'CV': [0.032438920, 0.026806670, 0.046178897, 0.046480015, 0.024444480, 0.034236081],

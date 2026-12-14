@@ -15,12 +15,11 @@ wholesalers = ['Citadel', 'G1X Securities Susquehanna', 'Jane Street', 'Two Sigm
 print("Applying filters (2022-2023, Order Types 11 & 12)...")
 df = df[(df['date_dt'] >= '2022-01') & (df['date_dt'] <= '2023-12')]
 df = df[df['marketCenterName'].isin(wholesalers)]
-# CRITICAL FIX: Only Market (11) and Marketable Limit (12)
+# Keep only market (11) and marketable limit (12) orders
 df = df[df['orderType'].isin([11, 12])]
 
-# CRITICAL FIX: Filter Data Errors (Outliers)
-# Some rows have Realized Spreads < -1000 (e.g. AMC data errors for G1X)
-# We filter reasonably: |Realized Spread| < $5.00 per share
+# Drop rows with implausible realised spreads (data errors; some rows report
+# realised spreads below -$1,000 per share). Keep |realised spread| < $5.00.
 rs_col_raw = 'averageRealizedSpreadForCoveredOrders'
 df = df[(df[rs_col_raw] > -5.0) & (df[rs_col_raw] < 5.0)]
 

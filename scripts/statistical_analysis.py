@@ -50,7 +50,7 @@ def run_analysis():
     # Half_QS = QS_Global / 2 = 0.5 * ES + AvgPI_Global
     df['AvgHalfSpread'] = 0.5 * df[col_es] + df['AvgPI_Global']
 
-    # Calculate Row-Level EFQ (Previously PIC) - Savings %
+    # Row-level EFQ (the thesis calls this the price improvement coefficient, PIC)
     # EFQ = AvgPI_Global / AvgHalfSpread
     # If HalfSpread is 0, EFQ is undefined (or 0).
     df['Row_EFQ'] = np.where(df['AvgHalfSpread'] > 0.000001, 
@@ -74,10 +74,8 @@ def run_analysis():
     print(f"G1X:     {group_g1x.mean():.4f}")
     print(f"Citadel: {group_citadel.mean():.4f}")
 
-    # Calculate Volume-Weighted Mean (Matches Table 4.1)
-    # Weighted Mean = Sum(Row_EFQ * Shares) / Sum(Shares)
-    # Note: Accurately, Aggregate EFQ is Sum(PI)/Sum(HalfSpread), but Weighted Mean of Row EFQ is a good approx.
-    # Let's use the Aggregate Ratio Calculation for true validation:
+    # Volume-weighted aggregate EFQ = sum(PI $) / sum(half spread $), the same
+    # ratio as in the summary tables
     
     def calc_aggregate_efq(d):
         total_pi = (d['AvgPI_Global'] * d['cumulativeNoOfSharesOfCoveredOrdersExecuted']).sum()

@@ -73,7 +73,7 @@ for w in wholesalers:
         'VIX_Spread_Corr': corr_vix_spread
     })
 
-# 5. Export for Artifact
+# 5. Export
 pd.DataFrame(results).to_csv('robustness_correlations.csv', index=False)
 merged.to_csv('robustness_merged_data.csv', index=False)
 print("\nData exported to robustness_merged_data.csv")

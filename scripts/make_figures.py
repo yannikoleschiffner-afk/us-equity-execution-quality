@@ -1,9 +1,21 @@
 """
-Generate PowerPoint-Branded Thesis Figures
-==========================================
-This script recreates all thesis figures with a uniform, branded style
-using the PowerPoint color scheme: #0E1886 (dark blue), white, and #E5E5E6 (light gray).
+Draw the figures in figures/ from the result tables in results/.
+
+Usage (from any directory):
+
+    python scripts/make_figures.py                  # writes to figures/
+    python scripts/make_figures.py --out some/dir   # writes elsewhere
+
+Produces fig1_risk_reward, fig2_selectivity, fig3_order_size,
+fig4_2_scale_inversion_reg, fig5_1_volatility, fig5_2_order_size,
+fig5_3_vix_correlation, fig5_4_mkt_correlation and
+fig5_5_order_size_inversion. Two committed images are not drawn here:
+fig4_temporal_stability.png (Figure 1 as printed in thesis.pdf) and
+table_4_4_mann_whitney.png (a rendering of the Mann-Whitney test table).
 """
+
+import argparse
+from pathlib import Path
 
 import matplotlib
 matplotlib.use('Agg')  # Non-interactive backend
@@ -13,19 +25,28 @@ import numpy as np
 import os
 from scipy import stats
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+parser = argparse.ArgumentParser(description="Draw the thesis figures from results/.")
+parser.add_argument('--results', type=Path, default=REPO_ROOT / 'results',
+                    help="directory with table_*.csv (default: results/)")
+parser.add_argument('--out', type=Path, default=REPO_ROOT / 'figures',
+                    help="output directory for the PNG files (default: figures/)")
+args = parser.parse_args()
+
 # =============================================================================
-# POWERPOINT BRAND COLOR STYLE CONFIGURATION
+# STYLE
 # =============================================================================
 plt.style.use('default')  # Reset to defaults first
 
-# PowerPoint Brand Color Palette
-PRIMARY = '#0E1886'        # Dark blue - main color
-SECONDARY = '#E5E5E6'      # Light gray - secondary color  
-WHITE = '#FFFFFF'          # White - background/accents
-PRIMARY_LIGHT = '#4A5AC4'  # Lighter blue for variety
-PRIMARY_DARK = '#0A1060'   # Darker blue for emphasis
+# Colour palette
+PRIMARY = '#0E1886'        # Dark blue - main colour
+SECONDARY = '#E5E5E6'      # Light grey - secondary colour
+WHITE = '#FFFFFF'          # White - background
+PRIMARY_LIGHT = '#4A5AC4'  # Lighter blue
+PRIMARY_DARK = '#0A1060'   # Darker blue for edges
 
-# Font settings (clean sans-serif for presentations)
+# Font settings
 plt.rcParams['font.family'] = 'sans-serif'
 plt.rcParams['font.sans-serif'] = ['Arial', 'Calibri', 'DejaVu Sans', 'sans-serif']
 plt.rcParams['font.size'] = 11
@@ -72,9 +93,8 @@ MARKERS = ['o', 's', '^', 'D', 'v', '<', '>', 'p']
 # =============================================================================
 # SETUP
 # =============================================================================
-output_dir = "figures"
-if not os.path.exists(output_dir):
-    os.makedirs(output_dir)
+output_dir = str(args.out)
+os.makedirs(output_dir, exist_ok=True)
 
 def save_plot(filename, fig=None):
     """Save figure with tight layout and high DPI."""
@@ -92,15 +112,15 @@ def save_plot(filename, fig=None):
 print("Loading data files...")
 
 try:
-    df_scale = pd.read_csv('table_8_non_index_results.csv')
-    df_cancel = pd.read_csv('table_6_fairness_speed.csv')
-    df_size = pd.read_csv('table_3_order_size.csv')
-    df_time = pd.read_csv('table_2_volatility.csv')
-    df_impact = pd.read_csv('table_4_price_impact.csv')
+    df_scale = pd.read_csv(args.results / 'table_8_non_index_results.csv')
+    df_cancel = pd.read_csv(args.results / 'table_6_fairness_speed.csv')
+    df_size = pd.read_csv(args.results / 'table_3_order_size.csv')
+    df_time = pd.read_csv(args.results / 'table_2_volatility.csv')
+    df_impact = pd.read_csv(args.results / 'table_4_price_impact.csv')
 except FileNotFoundError as e:
     print(f"Error loading CSV files: {e}")
-    print("Please run this script from the Bachelorarbeit directory.")
-    exit(1)
+    print(f"Expected the result tables in {args.results} (use --results to change).")
+    raise SystemExit(1)
 
 # Short names mapping
 short_names = {
@@ -310,7 +330,11 @@ print("Generating Figure 5.3: VIX Correlation...")
 
 fig, ax = plt.subplots(figsize=(8, 5.5))
 
-# Hardcoded correlation data
+# Pearson correlation of monthly EFQ with the monthly average VIX, as reported
+# in the thesis (Figure 5). These values were computed by
+# scripts/analysis_vix_market.py from VIX data downloaded with yfinance.
+# Recomputing from data/vix_monthly.csv and results/table_2_volatility.csv
+# gives +0.62, +0.61, +0.45, +0.18 and -0.51 (see scripts/check_results.py).
 data_vix = {
     'Wholesaler': ['Citadel', 'G1X', 'Jane St', 'Virtu', 'Two Sigma'],
     'VIX_EFQ_Corr': [0.61, 0.60, 0.42, 0.20, -0.50]
@@ -347,6 +371,9 @@ print("Generating Figure 5.4: Market Return Correlation...")
 
 fig, ax = plt.subplots(figsize=(8, 5.5))
 
+# Pearson correlation of monthly EFQ with the absolute monthly S&P 500 return,
+# from a run of scripts/analysis_vix_market.py (yfinance data; the January 2022
+# return is set to zero there). Not shown in the thesis.
 data_mkt = {
     'Wholesaler': ['Citadel', 'G1X', 'Jane St', 'Virtu', 'Two Sigma'],
     'Mkt_Abs_EFQ_Corr': [0.37, 0.08, -0.23, 0.15, 0.06]
@@ -411,12 +438,44 @@ save_plot("fig5_2_order_size.png", fig)
 
 
 # =============================================================================
-# COMPLETION MESSAGE
+# FIGURE 5.5: ORDER SIZE INVERSION (G1X, CITADEL, JANE STREET)
+# Drawn in the matplotlib default style, as used in the thesis (Figure 6).
 # =============================================================================
-print("\n" + "="*60)
-print("All PowerPoint-branded figures generated successfully!")
-print("="*60)
-print(f"\nColor scheme: Primary Blue ({PRIMARY}), Light Gray ({SECONDARY}), White ({WHITE})")
+print("Generating Figure 5.5: Order Size Inversion...")
+
+with plt.style.context('default'):
+    size_pct = df_size.set_index('marketCenterName') * 100
+    buckets = list(size_pct.columns)
+    g1x = size_pct.loc['G1X Securities Susquehanna']
+    citadel = size_pct.loc['Citadel']
+    jane = size_pct.loc['Jane Street']
+
+    fig, ax = plt.subplots(figsize=(10, 6))
+    ax.plot(buckets, g1x.values, marker='o', linewidth=2.5, label='G1X Susquehanna', color='#1f77b4')
+    ax.plot(buckets, citadel.values, marker='s', linewidth=2.5, label='Citadel Securities', color='#d62728')
+    ax.plot(buckets, jane.values, marker='^', linewidth=1.5, linestyle='--', label='Jane Street', color='gray')
+
+    ax.set_ylabel('Execution Quality (EFQ %)', fontsize=12)
+    ax.set_xlabel('Order Size Bucket (Shares)', fontsize=12)
+    ax.grid(True, linestyle='--', alpha=0.5)
+    ax.legend(fontsize=10)
+
+    # Value labels for the largest bucket, where the G1X-Citadel ranking reverses
+    for series in (g1x, citadel):
+        y_val = series.iloc[-1]
+        ax.text(3, y_val + 1, f'{y_val:.1f}%', ha='center', fontweight='bold', color='black')
+    ax.text(0, g1x.iloc[0] + 1, f'{g1x.iloc[0]:.1f}%', ha='center', fontweight='bold', color='#1f77b4')
+
+    plt.tight_layout()
+    path = os.path.join(output_dir, 'fig5_5_order_size_inversion.png')
+    fig.savefig(path, dpi=300, bbox_inches='tight')
+    plt.close(fig)
+    print(f"Saved: {path}")
+
+
+# =============================================================================
+# DONE
+# =============================================================================
 print(f"\nOutput directory: {os.path.abspath(output_dir)}")
 print("\nGenerated files:")
 for f in sorted(os.listdir(output_dir)):

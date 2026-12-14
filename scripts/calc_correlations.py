@@ -24,8 +24,7 @@ df_605 = df_605[(df_605['date_dt'] >= '2022-01') & (df_605['date_dt'] <= '2023-1
 df_605 = df_605[df_605['orderType'].isin([11, 12])]
 
 # Define Metrics
-pi_dollars_col = 'pi_dollars' # Need to recalculate these from raw cols if not preserved
-# Recalculating helper dollars as in generate_tables
+# Dollar-weighted helper columns, as in generate_final_tables.py
 df_605['pi_dollars'] = df_605['forPriceImprovementSharesTheShareWeightedAverageImprovementAmount'].fillna(0) * df_605['cumulativeNumberOfSharesOfCoveredOrdersWithPriceImprovement'].fillna(0)
 df_605['es_dollars'] = df_605['averageEffectiveSpreadForCoveredOrders'].fillna(0) * df_605['cumulativeNoOfSharesOfCoveredOrdersExecuted']
 df_605['half_qs_dollars'] = 0.5 * df_605['es_dollars'] + df_605['pi_dollars']
@@ -60,8 +59,8 @@ for w in focus_wholesalers:
     corr_spread, _ = stats.pearsonr(sub['VIX_Avg'], sub['Mean_Spread'])
     
     print(f"\nWholesaler: {w}")
-    print(f"  Corr(VIX, EFQ): {corr_efq:.4f}  (Expected: Negative?)")
-    print(f"  Corr(VIX, Spread): {corr_spread:.4f}  (Expected: Positive)")
+    print(f"  Corr(VIX, EFQ): {corr_efq:.4f}")
+    print(f"  Corr(VIX, Spread): {corr_spread:.4f}")
 
 # Print Data for Inspection
 print("\n--- Monthly Data Snapshot ---")

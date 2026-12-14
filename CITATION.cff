@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this code or the result tables, please cite the thesis."
+type: software
+title: "Retail Order Execution Quality at the Top Five U.S. Wholesalers"
+abstract: >-
+  Code, result tables and figures for a bachelor thesis comparing execution
+  quality at the five largest U.S. retail wholesalers with monthly SEC
+  Rule 605 data for 2022-2023 (market and marketable-limit orders).
+authors:
+  - family-names: Schiffner
+    given-names: Yannik Ole
+repository-code: "https://github.com/yannikoleschiffner-afk/us-equity-execution-quality"
+date-released: 2026-11-14
+keywords:
+  - market microstructure
+  - SEC Rule 605
+  - execution quality
+  - payment for order flow
+  - retail trading
+  - wholesalers
+preferred-citation:
+  type: thesis
+  thesis-type: "Bachelor's thesis"
+  title: "Execution Quality in the U.S. Equity Market: A Comparative Analysis of the Top Five Wholesalers"
+  authors:
+    - family-names: Schiffner
+      given-names: Yannik Ole
+  institution:
+    name: "Ludwig-Maximilians-Universität München"
+    city: Munich
+    country: DE
+  department: "Munich School of Management"
+  year: 2026
+  month: 2
+  url: "https://github.com/yannikoleschiffner-afk/us-equity-execution-quality/blob/main/thesis.pdf"
